@@ -69,7 +69,7 @@ document.querySelectorAll('.side').forEach(el=>{
   window.__sp=0;
   const H0=()=>innerHeight,GAP=14;const stepOf=s=>{const e=sides.find(x=>x.classList.contains(s==='L'?'photo':'right'));return (e?e.offsetHeight:200)+GAP;};const wrapMax=()=>Math.max(stepOf(side==='L'?'L':'R')*STAGES*1.1,300);
   function pick(){const h=window.__head;let x=null;
-    if(h&&h.on)x=-h.x; else x=window.__mx;
+    if(h&&h.on)x=h.x; else x=window.__mx;
     if(x==null)return;
     if(x>.16)side='R';else if(x<-.16)side='L';}
   addEventListener('pointermove',e=>{window.__mx=(e.clientX/innerWidth-.5)*2.2},{passive:true});
