@@ -83,7 +83,10 @@ addEventListener('keydown',e=>{if(e.key==='Escape')close();});})();
   const T={L:0,R:0},P={L:0,R:0};let side='R';
   window.__sp=0;
   const H0=()=>innerHeight,GAP=14;const stepOf=s=>{const e=sides.find(x=>x.classList.contains(s==='L'?'photo':'right'));return (e?e.offsetHeight:200)+GAP;};const wrapMax=()=>Math.max(stepOf(side==='L'?'L':'R')*STAGES*1.1,300);
-  function pick(){const h=window.__head;let x=null;
+  let hov=null;
+  addEventListener('pointermove',e=>{const t=e.target.closest&&e.target.closest('.side');hov=t?(t.classList.contains('photo')?'L':'R'):null;},{passive:true});
+  document.addEventListener('pointerleave',()=>{hov=null});
+  function pick(){if(hov){side=hov;return;}const h=window.__head;let x=null;
     if(h&&h.on)x=h.x; else x=window.__mx;
     if(x==null)return;
     if(x>.16)side='R';else if(x<-.16)side='L';}
