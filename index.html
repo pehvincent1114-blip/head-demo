@@ -4392,5 +4392,68 @@ addEventListener('dblclick',()=>{base=null});
   };loop();
 })();
 </script>
+	<!-- ===== 手机横屏（贴在 </body> 前面） ===== -->
+<style>
+/* 手机横着拿时的排版 */
+@media (orientation:landscape) and (max-height:520px){
+  .main{top:5%}
+  .main h1{font-size:15vh;letter-spacing:.16em;padding-left:.16em}
+  .main p{margin-top:6px;font-size:11px;letter-spacing:.32em}
+  .left{left:7vw;--ry:30deg}
+  .right{right:6vw;--ry:-34deg}
+  .photo{width:calc(40vh*4/3)}
+  .side{max-width:32vw;padding:10px 14px}
+  .side small{font-size:9px;margin-bottom:8px}
+  .side b{font-size:20px;margin-bottom:6px}
+  .side span{font-size:12px;line-height:1.6}
+  #lb img{max-height:90vh}
+  #lbx{top:10px;right:12px;width:38px;height:38px;font-size:24px}
+}
+/* "横屏观看" 按钮：只在手机竖着拿时出现 */
+#rot{display:none;position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:50;
+  padding:10px 20px;border-radius:999px;border:1px solid rgba(255,255,255,.6);
+  background:rgba(0,0,0,.35);color:#fff;font:300 13px/1 Jost,system-ui,sans-serif;letter-spacing:.2em;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+@media (orientation:portrait) and (max-width:700px) and (pointer:coarse){#rot{display:block}}
+#rotTip{display:none;position:fixed;inset:0;z-index:70;background:rgba(10,8,6,.88);color:#fff;
+  align-items:center;justify-content:center;text-align:center;font:300 15px/1.9 system-ui;padding:30px}
+#rotTip.on{display:flex}
+</style>
+<button id="rot">⟲ 横屏观看</button>
+<div id="rotTip">请打开手机的「自动旋转」<br>再把手机横过来 📱↔️<br><br><small>点任意处关闭</small></div>
+<script>
+(function(){
+  const btn=document.getElementById('rot'),tip=document.getElementById('rotTip');
+  btn.addEventListener('click',async e=>{
+    e.stopPropagation();
+    try{
+      // 安卓 Chrome：全屏 + 锁定横屏
+      await document.documentElement.requestFullscreen({navigationUI:'hide'});
+      await screen.orientation.lock('landscape');
+    }catch(err){
+      // iPhone 等不支持锁定 → 提示用户自己转
+      tip.classList.add('on');
+    }
+  });
+  tip.addEventListener('click',()=>tip.classList.remove('on'));
+  // 已经横过来就自动收起提示
+  matchMedia('(orientation:landscape)').addEventListener('change',m=>{if(m.matches)tip.classList.remove('on')});
+
+  // 横屏时陀螺仪方向要转 90°，不然左右倾斜会变成上下
+  let fake=false;
+  addEventListener('deviceorientation',ev=>{
+    if(fake||ev.beta==null)return;
+    const a=(screen.orientation&&screen.orientation.angle)||window.orientation||0;
+    if(a!==90&&a!==270&&a!==-90)return;          // 竖屏：不用改
+    ev.stopImmediatePropagation();
+    const b=a===90?-ev.gamma:ev.gamma, g=a===90?ev.beta:-ev.beta;
+    fake=true;
+    window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{alpha:ev.alpha,beta:b,gamma:g,absolute:ev.absolute}));
+    fake=false;
+  },{capture:true});
+})();
+</script>
+<!-- ===== 手机横屏 结束 ===== -->
+
 </body>
 </html>
